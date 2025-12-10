@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎤 Assistente Vocale Intelligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #161b3d;
+            --bg-card: #1e2547;
+            --accent-primary: #00d9ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 217, 255, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 217, 255, 0.15);
+            animation: fadeInUp 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 217, 255, 0.2);
+            border-color: var(--accent-primary);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 48px rgba(0, 217, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Visual feedback indicators */
+        .day-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .day-selector::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .day-selector::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 3px;
+        }
+
+        .day-selector::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 3px;
+        }
+
+        .day-btn {
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            pointer-events: none; /* Non cliccabili */
+            transition: all 0.3s ease;
+        }
+
+        .day-btn.detected {
+            background: linear-gradient(135deg, var(--accent-success), var(--accent-primary));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
+            transform: scale(1.1);
+            animation: pulse-detected 0.6s ease-out;
+        }
+
+        .time-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .time-btn {
+            padding: 10px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Space Mono', monospace;
+            pointer-events: none; /* Non cliccabili */
+            transition: all 0.3s ease;
+        }
+
+        .time-btn.detected {
+            background: var(--accent-success);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
+            transform: scale(1.15);
+            animation: pulse-detected 0.6s ease-out;
+        }
+
+        .mic-button {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 16px 48px rgba(0, 217, 255, 0.2);
+            margin: 0 auto;
+            display: block;
+        }
+
+        .mic-button:hover {
+            transform: scale(1.1);
+        }
+
+        .mic-button.listening {
+            animation: listening 1.5s infinite;
+            background: linear-gradient(135deg, var(--accent-success), var(--accent-primary));
+        }
+
+        .mic-button::before {
+            content: '🎤';
+            font-size: 4rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .voice-status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            min-height: 30px;
+        }
+
+        .voice-transcript {
+            margin-top: 15px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-primary);
+            font-family: 'Space Mono', monospace;
+            min-height: 80px;
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+        }
+
+        .appointments-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .appointment-item {
+            background: var(--bg-secondary);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-primary);
+            transition: all 0.3s ease;
+        }
+
+        .appointment-item:hover {
+            transform: translateX(4px);
+        }
+
+        .appointment-time {
+            font-weight: 600;
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .appointment-title {
+            font-size: 1.05rem;
+        }
+
+        .status-bar {
+            background: var(--bg-card);
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-danger);
+            animation: blink 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: var(--accent-success);
+            animation: none;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideInDown 0.4s ease-out;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent-warning);
+            color: var(--accent-warning);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes listening {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 30px rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes pulse-detected {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1.1); }
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+            .day-selector { grid-template-columns: repeat(2, 1fr); }
+            .time-selector { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+    
+    <script>
+        let gapiInited = false;
+        let gisInited = false;
+        let tokenClient = null;
+        
+        function gapiLoaded() {
+            gapi.load('client', async () => {
+                await gapi.client.init({
+                    discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],
+                });
+                gapiInited = true;
+                if (typeof checkAllLoaded !== 'undefined') checkAllLoaded();
+            });
+        }
+        
+        function gisLoaded() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: '96856210478-d2jo3lqg1v8of4s2s5jngqncqhp9tuh0.apps.googleusercontent.com',
+                scope: 'https://www.googleapis.com/auth/calendar',
+                callback: '',
+            });
+            gisInited = true;
+            if (typeof checkAllLoaded !== 'undefined') checkAllLoaded();
+        }
+    </script>
+    
+    <script src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+    <script src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎤 Assistente Vocale Intelligente</h1>
+            <p class="subtitle">Parla normalmente e guarda cosa capisco!</p>
+        </header>
+
+        <div id="alertContainer"></div>
+
+        <div class="main-grid">
+            <!-- Configurazione -->
+            <div class="card">
+                <h2 class="card-title">Connetti Calendario</h2>
+                
+                <button class="btn btn-primary" onclick="authenticateGoogle()" style="width: 100%; margin-bottom: 16px;" id="connectBtn">
+                    <span>🔐 Connetti Google Calendar</span>
+                </button>
+
+                <button class="btn btn-secondary" onclick="loadEvents()" style="width: 100%;" id="loadBtn" disabled>
+                    <span>🔄 Aggiorna Appuntamenti</span>
+                </button>
+
+                <div style="margin-top: 20px; padding: 16px; background: rgba(0, 217, 255, 0.05); border-radius: 12px;">
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+                        <strong style="color: var(--accent-primary);">💡 COME FUNZIONA:</strong><br><br>
+                        
+                        <strong style="color: var(--accent-success);">✅ PER CREARE:</strong><br>
+                        1️⃣ Premi il microfono<br>
+                        2️⃣ Dì quando vuoi l'appuntamento:<br>
+                        &nbsp;&nbsp;&nbsp;• "DOMANI", "DOPODOMANI"<br>
+                        &nbsp;&nbsp;&nbsp;• "LUNEDÌ", "LUNEDÌ PROSSIMO"<br>
+                        &nbsp;&nbsp;&nbsp;• "IL 15 GENNAIO", "3 MARZO 2025"<br>
+                        &nbsp;&nbsp;&nbsp;• "TRA 10 GIORNI", "TRA 2 SETTIMANE"<br>
+                        3️⃣ Aggiungi l'ora: "alle QUINDICI"<br>
+                        4️⃣ Aggiungi cosa: "dal dentista"<br>
+                        5️⃣ Guarda i pulsanti illuminarsi!<br>
+                        6️⃣ Conferma con "Sì"<br>
+                        <br>
+                        
+                        <strong style="color: var(--accent-danger);">🗑️ PER CANCELLARE:</strong><br>
+                        1️⃣ Dì: "Cancella appuntamento [quando] alle [ora]"<br>
+                        2️⃣ L'app trova e cancella automaticamente!<br>
+                        <br>
+                        
+                        <strong style="color: var(--accent-warning);">📋 PER CONSULTARE:</strong><br>
+                        1️⃣ Dì: "Quali appuntamenti ho [quando]?"<br>
+                        2️⃣ L'app ti legge tutti gli appuntamenti!<br>
+                        <br>
+                        
+                        <strong style="color: var(--accent-success);">✨ I pulsanti mostrano cosa ho capito!</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Comando Vocale -->
+            <div class="card">
+                <h2 class="card-title">Comando Vocale</h2>
+                
+                <div style="text-align: center;">
+                    <button class="mic-button" id="micButton" onclick="toggleVoice()"></button>
+                    <div class="voice-status" id="voiceStatus">Premi il microfono e parla</div>
+                    <div class="voice-transcript" id="transcript">In attesa...</div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 16px; background: var(--bg-secondary); border-radius: 12px;">
+                    <strong style="color: var(--accent-primary);">📝 ESEMPI PERFETTI:</strong>
+                    
+                    <div style="margin-top: 12px;">
+                        <p style="color: var(--accent-success); font-weight: 600; margin-bottom: 6px;">✅ CREARE:</p>
+                        <ul style="margin-left: 0; color: var(--text-secondary); list-style: none; line-height: 2;">
+                            <li>🎤 "Appuntamento <strong>DOMANI</strong> alle <strong>QUINDICI</strong> dal dentista"</li>
+                            <li>🎤 "Riunione <strong>LUNEDÌ PROSSIMO</strong> ore <strong>DIECI</strong>"</li>
+                            <li>🎤 "Pranzo <strong>IL 15 GENNAIO</strong> alle <strong>TREDICI</strong>"</li>
+                            <li>🎤 "Meeting <strong>TRA 10 GIORNI</strong> alle <strong>SEDICI</strong>"</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 12px;">
+                        <p style="color: var(--accent-danger); font-weight: 600; margin-bottom: 6px;">🗑️ CANCELLARE:</p>
+                        <ul style="margin-left: 0; color: var(--text-secondary); list-style: none; line-height: 2;">
+                            <li>🎤 "Cancella appuntamento <strong>DOMANI</strong> alle <strong>QUINDICI</strong>"</li>
+                            <li>🎤 "Elimina appuntamento <strong>OGGI</strong>"</li>
+                            <li>🎤 "Rimuovi appuntamento <strong>LUNEDÌ</strong> alle <strong>DIECI</strong>"</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 12px;">
+                        <p style="color: var(--accent-warning); font-weight: 600; margin-bottom: 6px;">📋 CONSULTARE:</p>
+                        <ul style="margin-left: 0; color: var(--text-secondary); list-style: none; line-height: 2;">
+                            <li>🎤 "Quali appuntamenti ho <strong>DOMANI</strong>?"</li>
+                            <li>🎤 "Dimmi gli appuntamenti di <strong>LUNEDÌ</strong>"</li>
+                            <li>🎤 "Mostra appuntamenti <strong>OGGI</strong>"</li>
+                        </ul>
+                    </div>
+                    
+                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--accent-warning);">
+                        ⚠️ Scandisci bene i giorni e le ore!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Feedback -->
+        <div class="card">
+            <h2 class="card-title">📊 Feedback Visivo</h2>
+            
+            <div class="section-label">📅 Giorno riconosciuto:</div>
+            <div class="day-selector" id="daySelector">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="section-label">⏰ Ora riconosciuta:</div>
+            <div class="time-selector" id="timeSelector">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Lista Appuntamenti -->
+        <div class="card">
+            <h2 class="card-title">📋 Prossimi Appuntamenti</h2>
+            <div class="appointments-list" id="appointmentsList">
+                <p style="color: var(--text-secondary); text-align: center; padding: 40px;">
+                    Connettiti per vedere i tuoi appuntamenti
+                </p>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator" id="connectionStatus"></div>
+                <span id="connectionText">Non connesso</span>
+            </div>
+            <div class="status-item">
+                <span id="eventCount">0 appuntamenti</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CLIENT_ID = '96856210478-d2jo3lqg1v8of4s2s5jngqncqhp9tuh0.apps.googleusercontent.com';
+        
+        let accessToken = null;
+        let recognition;
+        let isListening = false;
+        let appointments = [];
+        let speechSynthesis = window.speechSynthesis;
+        let voices = [];
+        let pendingAppointment = null;
+        let deletionState = null; // Per cancellazione guidata
+        
+        // Day/time buttons for visual feedback
+        let dayButtons = {};
+        let timeButtons = {};
+
+        function checkAllLoaded() {
+            if (gapiInited && gisInited) {
+                showAlert('✅ Pronto! Connetti il calendario per iniziare.', 'success');
+                speak('Sistema pronto! Connetti il tuo calendario.');
+            }
+        }
+
+        function authenticateGoogle() {
+            if (!gisInited || !tokenClient || !gapiInited) {
+                showAlert('⏳ Caricamento... Riprova tra qualche secondo.', 'warning');
+                return;
+            }
+
+            tokenClient.callback = async (resp) => {
+                if (resp.error !== undefined) {
+                    showAlert('❌ Errore connessione', 'danger');
+                    return;
+                }
+                accessToken = resp.access_token;
+                updateConnectionStatus(true);
+                document.getElementById('loadBtn').disabled = false;
+                
+                showAlert('✅ Connesso!', 'success');
+                speak('Connesso! Caricamento appuntamenti.');
+                loadEvents();
+            };
+
+            if (!accessToken) {
+                tokenClient.requestAccessToken({prompt: 'consent'});
+            } else {
+                tokenClient.requestAccessToken({prompt: ''});
+            }
+        }
+
+        async function loadEvents() {
+            if (!accessToken) {
+                showAlert('🔐 Connettiti prima', 'warning');
+                return;
+            }
+
+            try {
+                const response = await gapi.client.calendar.events.list({
+                    'calendarId': 'primary',
+                    'timeMin': (new Date()).toISOString(),
+                    'showDeleted': false,
+                    'singleEvents': true,
+                    'maxResults': 50,
+                    'orderBy': 'startTime'
+                });
+
+                appointments = response.result.items || [];
+                displayAppointments();
+                
+                const msg = `Caricati ${appointments.length} appuntamenti`;
+                showAlert('✅ ' + msg, 'success');
+                speak(msg);
+            } catch (error) {
+                console.error('Errore:', error);
+                showAlert('❌ Errore caricamento', 'danger');
+            }
+        }
+
+        function displayAppointments() {
+            const container = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 40px;">Nessun appuntamento</p>';
+                document.getElementById('eventCount').textContent = '0 appuntamenti';
+                return;
+            }
+
+            container.innerHTML = '';
+            appointments.forEach(event => {
+                const start = event.start.dateTime || event.start.date;
+                const startDate = new Date(start);
+
+                const item = document.createElement('div');
+                item.className = 'appointment-item';
+                
+                const timeStr = startDate.toLocaleString('it-IT', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                item.innerHTML = `
+                    <div class="appointment-time">${timeStr}</div>
+                    <div class="appointment-title">${event.summary || 'Senza titolo'}</div>
+                `;
+
+                container.appendChild(item);
+            });
+
+            document.getElementById('eventCount').textContent = `${appointments.length} appuntamenti`;
+        }
+
+        // Initialize visual feedback
+        function initVisualFeedback() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Day buttons - ESTESO PER 21 GIORNI (3 SETTIMANE)
+            const dayContainer = document.getElementById('daySelector');
+            const days = [
+                { label: 'Oggi', offset: 0, key: 'oggi' },
+                { label: 'Domani', offset: 1, key: 'domani' },
+                { label: 'Dopodomani', offset: 2, key: 'dopodomani' }
+            ];
+            
+            // Aggiungi prossimi 18 giorni (fino a 3 settimane totali)
+            const dayNames = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+            const dayNamesFull = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+            
+            for (let offset = 3; offset <= 20; offset++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + offset);
+                const dayOfWeek = date.getDay();
+                const weekNum = Math.floor(offset / 7) + 1;
+                
+                days.push({
+                    label: `${dayNames[dayOfWeek].charAt(0).toUpperCase() + dayNames[dayOfWeek].slice(1)}`,
+                    offset: offset,
+                    key: dayNamesFull[dayOfWeek]
+                });
+            }
+            
+            days.forEach(day => {
+                const date = new Date(today);
+                date.setDate(today.getDate() + day.offset);
+                
+                const btn = document.createElement('div');
+                btn.className = 'day-btn';
+                
+                // Mostra giorno e data
+                const dateStr = `${date.getDate()}/${date.getMonth() + 1}`;
+                btn.innerHTML = `${day.label}<br><small>${dateStr}</small>`;
+                
+                dayContainer.appendChild(btn);
+                
+                // Salva con key unica basata sulla data esatta
+                const dateKey = date.toISOString().split('T')[0]; // YYYY-MM-DD
+                dayButtons[dateKey] = { btn, date, originalKey: day.key };
+                
+                // Mantieni anche la vecchia key per compatibilità
+                if (day.key && !dayButtons[day.key]) {
+                    dayButtons[day.key] = { btn, date };
+                }
+            });
+            
+            // Time buttons
+            const timeContainer = document.getElementById('timeSelector');
+            for (let hour = 7; hour <= 22; hour++) {
+                for (let min = 0; min < 60; min += 30) {
+                    const timeStr = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+                    const btn = document.createElement('div');
+                    btn.className = 'time-btn';
+                    btn.textContent = timeStr;
+                    timeContainer.appendChild(btn);
+                    
+                    timeButtons[`${hour}:${min}`] = { btn, hour, min };
+                }
+            }
+        }
+
+        // Highlight detected day/time
+        function highlightDay(dayKey) {
+            // Clear all
+            Object.values(dayButtons).forEach(d => d.btn.classList.remove('detected'));
+            
+            // Highlight detected
+            if (dayButtons[dayKey]) {
+                dayButtons[dayKey].btn.classList.add('detected');
+                console.log('✅ Giorno evidenziato:', dayKey);
+            }
+        }
+
+        function highlightTime(hour, min) {
+            // Clear all
+            Object.values(timeButtons).forEach(t => t.btn.classList.remove('detected'));
+            
+            // Highlight detected
+            const key = `${hour}:${min}`;
+            if (timeButtons[key]) {
+                timeButtons[key].btn.classList.add('detected');
+                console.log('✅ Ora evidenziata:', key);
+            }
+        }
+
+        // Voice Recognition
+        function initVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showAlert('Voice not supported. Use Chrome/Edge.', 'warning');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'it-IT';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 7;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('micButton').classList.add('listening');
+                document.getElementById('voiceStatus').textContent = '🎤 In ascolto... Parla!';
+                document.getElementById('transcript').textContent = 'Ti ascolto...';
+            };
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    }
+                }
+
+                if (finalTranscript) {
+                    const normalized = normalizeVoiceText(finalTranscript);
+                    console.log('🎤 Riconosciuto:', finalTranscript);
+                    console.log('✅ Normalizzato:', normalized);
+                    
+                    document.getElementById('transcript').innerHTML = 
+                        `<div style="color: var(--text-secondary); font-size: 0.9rem;">Ho sentito:</div>` +
+                        `<div style="color: var(--text-primary);">"${finalTranscript}"</div>`;
+                    
+                    processVoiceCommand(normalized);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Errore:', event.error);
+                if (event.error === 'no-speech') {
+                    showAlert('🎤 Non ho sentito nulla. Riprova.', 'warning');
+                    speak('Non ho sentito nulla. Riprova.');
+                } else {
+                    showAlert('🎤 Errore riconoscimento. Riprova.', 'danger');
+                }
+                stopListening();
+            };
+
+            recognition.onend = () => {
+                stopListening();
+            };
+
+            loadVoices();
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                initVoiceRecognition();
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function stopListening() {
+            isListening = false;
+            document.getElementById('micButton').classList.remove('listening');
+            document.getElementById('voiceStatus').textContent = 'Premi il microfono';
+        }
+
+        // Normalize text
+        function normalizeVoiceText(text) {
+            console.log('🔧 Normalizzazione - Input:', text);
+            
+            text = text.toLowerCase().trim();
+            text = text.replace(/\s+/g, ' ');
+            
+            console.log('🔧 Dopo lowercase e trim:', text);
+            
+            const corrections = {
+                'domani': ['domain', 'do mani', 'doman', 'domanda'],
+                'oggi': ['og gi'],
+                'dopodomani': ['dopo domani', 'doppo domani'],
+                'lunedì': ['lune di', 'lunedi'],
+                'martedì': ['marte di', 'martedi'],
+                'mercoledì': ['mercole di', 'mercoledi'],
+                'giovedì': ['giove di', 'giovedi'],
+                'venerdì': ['venere di', 'venerdi'],
+                'sabato': ['sa bato'],
+                'domenica': ['do menica'],
+                'appuntamento': ['appunta mento', 'punto mento'],
+                'cancella': ['can cella', 'cancel la', 'cancela', 'can-cella'],
+                'elimina': ['eli mina', 'elimin a', 'eliminna'],
+                'rimuovi': ['ri muovi', 'rimuov i', 'rimuovvi'],
+                'prossimo': ['pros simo', 'prossim'],
+                'prossima': ['pros sima'],
+                'settimana': ['setti mana', 'setimana'],
+                'gennaio': ['gen naio', 'gennai o'],
+                'febbraio': ['feb braio', 'febraio'],
+                'marzo': ['mar zo'],
+                'aprile': ['a prile'],
+                'maggio': ['mag gio', 'magio'],
+                'giugno': ['giu gno'],
+                'luglio': ['lu glio', 'lulio'],
+                'agosto': ['a gosto'],
+                'settembre': ['set tembre', 'setembre'],
+                'ottobre': ['ot tobre', 'otobre'],
+                'novembre': ['no vembre', 'novemre'],
+                'dicembre': ['di cembre', 'dicemre'],
+                'alle': ['all', 'a le', 'hai le'],
+                'quindici': ['15', 'quindi ci'],
+                'sedici': ['16', 'se dici'],
+                'diciassette': ['17'],
+                'diciotto': ['18'],
+                'venti': ['20'],
+                'trenta': ['30']
+            };
+            
+            for (const [correct, variants] of Object.entries(corrections)) {
+                variants.forEach(variant => {
+                    const regex = new RegExp('\\b' + variant.replace(/\s+/g, '\\s*') + '\\b', 'gi');
+                    if (text.match(regex)) {
+                        console.log(`🔧 Correzione: "${variant}" -> "${correct}"`);
+                    }
+                    text = text.replace(regex, correct);
+                });
+            }
+            
+            text = text.replace(/ore\s+(\d+)/gi, 'alle $1');
+            text = text.replace(/(\d+)\s*\.\s*(\d+)/g, '$1:$2');
+            text = text.replace(/(\d+)\s+e\s+(\d+)/gi, '$1:$2');
+            text = text.replace(/(\d+)\s+e\s+mezzo/gi, '$1:30');
+            
+            console.log('🔧 Normalizzazione - Output:', text);
+            
+            return text;
+        }
+
+        // Process command
+        function processVoiceCommand(command) {
+            console.log('🔍 Processing comando originale:', command);
+            
+            // NORMALIZZA SUBITO il comando
+            command = normalizeVoiceText(command);
+            
+            console.log('🔍 Comando normalizzato:', command);
+            
+            // PRIORITÀ 1: CANCELLAZIONE GUIDATA in corso
+            if (deletionState) {
+                console.log('🗑️ Cancellazione guidata in corso');
+                if (deletionState.asking === 'day') {
+                    const date = parseDateFromCommand(command);
+                    if (date) {
+                        deletionState.date = date;
+                        deletionState.asking = 'time';
+                        const dateStr = date.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+                        speak(`Perfetto, ${dateStr}. A che ora è l'appuntamento?`);
+                    } else {
+                        speak('Non ho capito il giorno. Ripeti: oggi, domani, o un giorno specifico.');
+                    }
+                    return; // STOP QUI
+                } else if (deletionState.asking === 'time') {
+                    const time = parseTimeFromCommand(command);
+                    if (time) {
+                        findAndDeleteAppointment(deletionState.date, time);
+                        deletionState = null;
+                    } else {
+                        speak('Non ho capito l\'ora. Ripeti: alle quindici, alle dieci e mezzo.');
+                    }
+                    return; // STOP QUI
+                }
+            }
+            
+            // PRIORITÀ 2: Conferma appuntamento in sospeso
+            if (pendingAppointment) {
+                console.log('⏳ Appuntamento in attesa conferma');
+                if (command.includes('sì') || command.includes('si') || command.includes('conferma') || 
+                    command.includes('va bene') || command.includes('ok')) {
+                    confirmAndCreateAppointment();
+                    return; // STOP QUI
+                } else if (command.includes('no') || command.includes('annulla')) {
+                    cancelPendingAppointment();
+                    return; // STOP QUI
+                }
+            }
+            
+            // PRIORITÀ 3: COMANDI CANCELLAZIONE (PRIMA di tutto il resto!)
+            if (command.includes('cancella') || command.includes('elimina') || command.includes('rimuovi')) {
+                console.log('🗑️ ✅ COMANDO CANCELLAZIONE RILEVATO!');
+                console.log('🗑️ Comando completo:', command);
+                
+                // Mostra alert per confermare che ha capito
+                showAlert('🗑️ <strong>CANCELLAZIONE</strong><br>Ho capito che vuoi cancellare un appuntamento...', 'warning');
+                
+                handleDeleteCommand(command);
+                return; // STOP QUI - NON procedere con creazione!
+            }
+            
+            // PRIORITÀ 4: COMANDI QUERY APPUNTAMENTI
+            if (command.includes('quali') || command.includes('quanti') || command.includes('ho ') || 
+                command.includes('ci sono') || command.includes('mostra') || command.includes('dimmi')) {
+                console.log('📋 Query appuntamenti rilevata');
+                handleAppointmentQuery(command);
+                return; // STOP QUI - NON procedere con creazione!
+            }
+            
+            // PRIORITÀ 5: Solo ora procedi con CREAZIONE appuntamento
+            console.log('📅 Procedo con creazione appuntamento');
+            
+            // Parse date and time
+            const dateMatch = parseDateFromCommand(command);
+            const timeMatch = parseTimeFromCommand(command);
+            
+            console.log('📅 Data:', dateMatch);
+            console.log('⏰ Ora:', timeMatch);
+            
+            if (!dateMatch) {
+                const msg = 'Non ho capito il giorno. Dì: OGGI, DOMANI, o un giorno della settimana.';
+                showAlert('❌ ' + msg, 'warning');
+                speak(msg);
+                return;
+            }
+            
+            if (!timeMatch) {
+                const msg = 'Non ho capito l\'ora. Dì: alle QUINDICI, alle DIECI e TRENTA.';
+                showAlert('❌ ' + msg, 'warning');
+                speak(msg);
+                return;
+            }
+            
+            // HIGHLIGHT VISUAL FEEDBACK
+            const dayKey = getDayKey(dateMatch);
+            highlightDay(dayKey);
+            highlightTime(timeMatch.hours, timeMatch.minutes);
+            
+            // Create appointment
+            const startDateTime = new Date(dateMatch);
+            startDateTime.setHours(timeMatch.hours, timeMatch.minutes, 0, 0);
+            
+            const endDateTime = new Date(startDateTime);
+            endDateTime.setHours(startDateTime.getHours() + 1);
+
+            // Extract title
+            let title = command;
+            title = title.replace(/appuntamento|riunione|meeting/gi, '').trim();
+            title = title.replace(/alle\s+\d+/gi, '').trim();
+            title = title.replace(/\d+:\d+/g, '').trim();
+            title = title.replace(/domani|oggi|dopodomani/gi, '').trim();
+            title = title.replace(/lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica/gi, '').trim();
+            title = title.replace(/\b\d+\b/g, '').trim();
+            title = title.replace(/^(con|per|da|di|a|il|la|dal|dalla)\s+/gi, '').trim();
+            
+            if (!title || title.length < 2) {
+                title = 'Nuovo appuntamento';
+            }
+            
+            title = title.charAt(0).toUpperCase() + title.slice(1);
+
+            pendingAppointment = {
+                'summary': title,
+                'start': {
+                    'dateTime': startDateTime.toISOString(),
+                    'timeZone': 'Europe/Rome'
+                },
+                'end': {
+                    'dateTime': endDateTime.toISOString(),
+                    'timeZone': 'Europe/Rome'
+                },
+                'description': 'Creato con assistente vocale'
+            };
+
+            const dateStr = startDateTime.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+            const timeStr = startDateTime.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+            
+            const confirmMsg = `Ho capito: ${title}, ${dateStr} alle ${timeStr}. Confermi?`;
+            
+            showAlert(`📅 <strong>CONFERMA:</strong><br><br><strong>${title}</strong><br>${dateStr}<br>Ore: ${timeStr}<br><br>Dì <strong>"Sì"</strong> o <strong>"No"</strong>`, 'warning');
+            speak(confirmMsg);
+            
+            document.getElementById('transcript').innerHTML = 
+                `<strong>Ho capito:</strong><br>${title}<br>${dateStr} - ${timeStr}<br><em>Dì "Sì" o "No"</em>`;
+        }
+
+        // Get day key for highlighting
+        function getDayKey(date) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const targetDate = new Date(date);
+            targetDate.setHours(0, 0, 0, 0);
+            
+            // Prova prima con chiave ISO (funziona sempre)
+            const isoKey = targetDate.toISOString().split('T')[0]; // YYYY-MM-DD
+            if (dayButtons[isoKey]) {
+                return isoKey;
+            }
+            
+            // Fallback su chiavi relative
+            const diffDays = Math.round((targetDate - today) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) return 'oggi';
+            if (diffDays === 1) return 'domani';
+            if (diffDays === 2) return 'dopodomani';
+            
+            // Per giorni nella prossima settimana, usa il nome del giorno
+            if (diffDays >= 3 && diffDays <= 10) {
+                const dayNames = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+                return dayNames[targetDate.getDay()];
+            }
+            
+            // Per date più lontane, usa sempre ISO
+            return isoKey;
+        }
+
+        // Parse date
+        function parseDateFromCommand(command) {
+            console.log('🔍 parseDateFromCommand() riceve:', command);
+            
+            command = normalizeVoiceText(command);
+            console.log('🔍 Dopo normalizzazione:', command);
+            
+            const oggi = new Date();
+            oggi.setHours(0, 0, 0, 0);
+            
+            // ===== PATTERN 1: Giorni relativi semplici =====
+            const relativeDays = {
+                'oggi': 0,
+                'domani': 1,
+                'dopodomani': 2
+            };
+            
+            for (const [day, offset] of Object.entries(relativeDays)) {
+                if (command.includes(day)) {
+                    const targetDate = new Date(oggi);
+                    targetDate.setDate(oggi.getDate() + offset);
+                    console.log(`✅ Trovato "${day}" → ${targetDate.toLocaleDateString('it-IT')}`);
+                    return targetDate;
+                }
+            }
+            
+            // ===== PATTERN 2: "Tra X giorni" / "Tra X settimane" =====
+            const traGiorniMatch = command.match(/tra\s+(\d+)\s+giorn[io]/i);
+            if (traGiorniMatch) {
+                const days = parseInt(traGiorniMatch[1]);
+                const targetDate = new Date(oggi);
+                targetDate.setDate(oggi.getDate() + days);
+                console.log(`✅ "Tra ${days} giorni" → ${targetDate.toLocaleDateString('it-IT')}`);
+                return targetDate;
+            }
+            
+            const traSettimaneMatch = command.match(/tra\s+(\d+)\s+settiman[ea]/i);
+            if (traSettimaneMatch) {
+                const weeks = parseInt(traSettimaneMatch[1]);
+                const targetDate = new Date(oggi);
+                targetDate.setDate(oggi.getDate() + (weeks * 7));
+                console.log(`✅ "Tra ${weeks} settimane" → ${targetDate.toLocaleDateString('it-IT')}`);
+                return targetDate;
+            }
+            
+            // ===== PATTERN 3: Date specifiche con mese (es: "15 gennaio", "3 marzo 2025") =====
+            const mesi = {
+                'gennaio': 0, 'febbraio': 1, 'marzo': 2, 'aprile': 3,
+                'maggio': 4, 'giugno': 5, 'luglio': 6, 'agosto': 7,
+                'settembre': 8, 'ottobre': 9, 'novembre': 10, 'dicembre': 11
+            };
+
+            for (const [mese, monthIndex] of Object.entries(mesi)) {
+                if (command.includes(mese)) {
+                    // Pattern: "15 gennaio" o "15 gennaio 2025"
+                    const regex = new RegExp('(\\d+)\\s+' + mese + '(?:\\s+(\\d{4}))?', 'i');
+                    const match = command.match(regex);
+                    if (match) {
+                        const giorno = parseInt(match[1]);
+                        const anno = match[2] ? parseInt(match[2]) : oggi.getFullYear();
+                        
+                        if (giorno >= 1 && giorno <= 31) {
+                            let data = new Date(anno, monthIndex, giorno);
+                            
+                            // Se la data è nel passato E non è stato specificato l'anno, usa anno prossimo
+                            if (data < oggi && !match[2]) {
+                                data.setFullYear(oggi.getFullYear() + 1);
+                            }
+                            
+                            console.log(`✅ Data specifica: ${giorno} ${mese} ${data.getFullYear()} → ${data.toLocaleDateString('it-IT')}`);
+                            return data;
+                        }
+                    }
+                }
+            }
+
+            // ===== PATTERN 4: Giorni settimana con modificatori =====
+            const giorni = {
+                'domenica': 0, 'lunedì': 1, 'martedì': 2, 'mercoledì': 3,
+                'giovedì': 4, 'venerdì': 5, 'sabato': 6
+            };
+            
+            for (const [giorno, targetDay] of Object.entries(giorni)) {
+                if (command.includes(giorno)) {
+                    const currentDay = oggi.getDay();
+                    let daysToAdd = targetDay - currentDay;
+                    
+                    // Check se vuole "prossimo" o "la prossima settimana"
+                    const isProssimo = command.includes('prossim') || 
+                                      command.includes('prossima settimana') ||
+                                      command.includes('settimana prossima');
+                    
+                    if (isProssimo) {
+                        // Se dice "prossimo", vai alla PROSSIMA occorrenza (anche se oggi è quel giorno)
+                        if (daysToAdd <= 0) daysToAdd += 7;
+                        daysToAdd += 7; // Forza settimana prossima
+                    } else {
+                        // Comportamento normale: prossima occorrenza di quel giorno
+                        if (daysToAdd <= 0) daysToAdd += 7;
+                    }
+                    
+                    const futureDate = new Date(oggi);
+                    futureDate.setDate(oggi.getDate() + daysToAdd);
+                    console.log(`✅ Trovato giorno "${giorno}" ${isProssimo ? '(prossimo)' : ''} → ${futureDate.toLocaleDateString('it-IT')}`);
+                    return futureDate;
+                }
+            }
+            
+            // ===== PATTERN 5: "Il giorno X" (numero del mese corrente/prossimo) =====
+            const ilGiornoMatch = command.match(/\bil\s+(\d{1,2})\b/i);
+            if (ilGiornoMatch) {
+                const giorno = parseInt(ilGiornoMatch[1]);
+                if (giorno >= 1 && giorno <= 31) {
+                    let data = new Date(oggi.getFullYear(), oggi.getMonth(), giorno);
+                    
+                    // Se già passato questo mese, vai al mese prossimo
+                    if (data < oggi) {
+                        data.setMonth(data.getMonth() + 1);
+                    }
+                    
+                    console.log(`✅ "Il giorno ${giorno}" → ${data.toLocaleDateString('it-IT')}`);
+                    return data;
+                }
+            }
+
+            console.log('❌ Nessuna data riconosciuta');
+            return null;
+        }
+
+        // Parse time
+        function parseTimeFromCommand(command) {
+            const numberWords = {
+                'zero': 0, 'una': 1, 'uno': 1, 'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
+                'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10,
+                'undici': 11, 'dodici': 12, 'tredici': 13, 'quattordici': 14, 'quindici': 15,
+                'sedici': 16, 'diciassette': 17, 'diciotto': 18, 'diciannove': 19, 'venti': 20,
+                'ventuno': 21, 'ventidue': 22, 'trenta': 30, 'quarantacinque': 45
+            };
+            
+            let processed = command;
+            for (const [word, num] of Object.entries(numberWords)) {
+                const regex = new RegExp('\\b' + word + '\\b', 'gi');
+                processed = processed.replace(regex, num.toString());
+            }
+            
+            processed = processed.replace(/(\d+)\s+e\s+mezzo/gi, '$1:30');
+            processed = processed.replace(/(\d+)\s+e\s+un\s+quarto/gi, '$1:15');
+
+            const timePatterns = [
+                /(\d{1,2})[:\.](\d{2})/,
+                /alle\s+(\d{1,2})[:\.](\d{2})/,
+                /ore\s+(\d{1,2})[:\.](\d{2})/,
+                /(\d{1,2})\s+e\s+(\d{2})/,
+                /alle\s+(\d{1,2})(?!\d)/,
+                /ore\s+(\d{1,2})(?!\d)/,
+                /(\d{1,2})(?=\s|$)(?![\d:])/
+            ];
+
+            for (let pattern of timePatterns) {
+                const match = processed.match(pattern);
+                if (match) {
+                    const hours = parseInt(match[1]);
+                    const minutes = match[2] ? parseInt(match[2]) : 0;
+                    
+                    if (hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60) {
+                        console.log(`✅ Ora trovata: ${hours}:${minutes}`);
+                        return { hours, minutes };
+                    }
+                }
+            }
+
+            console.log('❌ Nessuna ora riconosciuta');
+            return null;
+        }
+
+        // Confirm and create
+        async function confirmAndCreateAppointment() {
+            if (!pendingAppointment) return;
+            
+            if (!accessToken) {
+                showAlert('🔐 Connettiti prima', 'warning');
+                speak('Connettiti prima');
+                return;
+            }
+
+            try {
+                const conflict = await checkConflict(pendingAppointment.start, pendingAppointment.end);
+                if (conflict) {
+                    const conflictTime = new Date(conflict.start.dateTime || conflict.start.date);
+                    const timeStr = conflictTime.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                    showAlert(`🚫 <strong>OCCUPATO!</strong><br>Hai già: ${conflict.summary} alle ${timeStr}`, 'danger');
+                    speak('Slot occupato, scegli un altro orario');
+                    pendingAppointment = null;
+                    return;
+                }
+
+                await gapi.client.calendar.events.insert({
+                    'calendarId': 'primary',
+                    'resource': pendingAppointment
+                });
+
+                showAlert(`✅ <strong>CREATO!</strong><br>${pendingAppointment.summary}`, 'success');
+                speak(`Appuntamento creato: ${pendingAppointment.summary}`);
+                
+                pendingAppointment = null;
+                
+                // Clear highlights
+                Object.values(dayButtons).forEach(d => d.btn.classList.remove('detected'));
+                Object.values(timeButtons).forEach(t => t.btn.classList.remove('detected'));
+                
+                document.getElementById('transcript').textContent = 'Appuntamento creato! Premi il microfono per crearne un altro.';
+                
+                loadEvents();
+            } catch (error) {
+                console.error('Errore:', error);
+                showAlert('❌ Errore creazione', 'danger');
+                speak('Errore creazione');
+            }
+        }
+
+        function cancelPendingAppointment() {
+            pendingAppointment = null;
+            showAlert('❌ Annullato', 'warning');
+            speak('Annullato');
+            document.getElementById('transcript').textContent = 'In attesa...';
+            
+            // Clear highlights
+            Object.values(dayButtons).forEach(d => d.btn.classList.remove('detected'));
+            Object.values(timeButtons).forEach(t => t.btn.classList.remove('detected'));
+        }
+
+        async function checkConflict(startTime, endTime) {
+            const start = new Date(startTime.dateTime);
+            const end = new Date(endTime.dateTime);
+
+            for (let event of appointments) {
+                const eventStart = new Date(event.start.dateTime || event.start.date);
+                const eventEnd = new Date(event.end.dateTime || event.end.date);
+
+                if ((start >= eventStart && start < eventEnd) || 
+                    (end > eventStart && end <= eventEnd) ||
+                    (start <= eventStart && end >= eventEnd)) {
+                    return event;
+                }
+            }
+            return null;
+        }
+
+        // Handle delete command
+        function handleDeleteCommand(command) {
+            console.log('🗑️ === ENTRATO IN handleDeleteCommand ===');
+            console.log('🗑️ Comando ricevuto:', command);
+            
+            if (!accessToken || appointments.length === 0) {
+                console.log('❌ Non connesso o nessun appuntamento');
+                const msg = 'Prima connettiti e carica gli appuntamenti';
+                showAlert('🔐 ' + msg, 'warning');
+                speak(msg);
+                return;
+            }
+
+            const dateMatch = parseDateFromCommand(command);
+            const timeMatch = parseTimeFromCommand(command);
+            
+            console.log('🗑️ Cancellazione - Data:', dateMatch);
+            console.log('🗑️ Cancellazione - Ora:', timeMatch);
+            
+            // CANCELLAZIONE GUIDATA: se manca il giorno O l'ora, chiedi
+            if (!dateMatch) {
+                console.log('❌ Nessuna data trovata - avvio cancellazione guidata');
+                deletionState = {asking: 'day', date: null};
+                speak('Quale giorno è l\'appuntamento da cancellare? Puoi dire oggi, domani, o un giorno specifico.');
+                document.getElementById('transcript').innerHTML = 
+                    '<strong>Cancellazione guidata</strong><br>Dimmi il giorno dell\'appuntamento';
+                return;
+            }
+            
+            if (!timeMatch) {
+                console.log('❌ Nessuna ora trovata - chiedo ora');
+                deletionState = {asking: 'time', date: dateMatch};
+                const dateStr = dateMatch.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+                speak(`A che ora è l'appuntamento da cancellare per ${dateStr}?`);
+                document.getElementById('transcript').innerHTML = 
+                    `<strong>Cancellazione guidata</strong><br>Giorno: ${dateStr}<br>Dimmi l'ora`;
+                return;
+            }
+            
+            // Ha sia giorno che ora - procedi direttamente
+            console.log('✅ Ho data e ora - procedo con cancellazione');
+            findAndDeleteAppointment(dateMatch, timeMatch);
+        }
+        
+        // Find and delete appointment
+        function findAndDeleteAppointment(targetDate, timeMatch) {
+            const targetHour = timeMatch.hours;
+            const targetMinute = timeMatch.minutes;
+            
+            console.log(`🔍 Cerco appuntamento: ${targetDate.toDateString()} alle ${targetHour}:${targetMinute}`);
+            
+            // Cerca appuntamento con data e ora specifiche
+            const matchingAppts = appointments.filter(event => {
+                const eventDate = new Date(event.start.dateTime || event.start.date);
+                const eventHour = eventDate.getHours();
+                const eventMinute = eventDate.getMinutes();
+                
+                const dateMatch = eventDate.toDateString() === targetDate.toDateString();
+                const timeMatch = eventHour === targetHour && eventMinute === targetMinute;
+                
+                console.log(`  Controllo: ${event.summary} - ${eventDate.toDateString()} ${eventHour}:${eventMinute}`);
+                console.log(`    Date match: ${dateMatch}, Time match: ${timeMatch}`);
+                
+                return dateMatch && timeMatch;
+            });
+            
+            console.log(`✅ Trovati ${matchingAppts.length} appuntamenti corrispondenti`);
+            
+            if (matchingAppts.length === 0) {
+                const dateStr = targetDate.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+                const timeStr = `${targetHour}:${String(targetMinute).padStart(2, '0')}`;
+                const msg = `Non ho trovato appuntamenti per ${dateStr} alle ${timeStr}`;
+                showAlert('❌ ' + msg, 'warning');
+                speak(msg);
+                return;
+            }
+            
+            if (matchingAppts.length > 1) {
+                // Multipli appuntamenti - mostra lista
+                listAppointmentsForDeletion(matchingAppts, targetDate);
+                return;
+            }
+            
+            // Trovato esattamente 1! Cancella
+            const event = matchingAppts[0];
+            const eventTime = new Date(event.start.dateTime || event.start.date);
+            const dateStr = eventTime.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+            const timeStr = eventTime.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+            
+            showAlert(`🗑️ <strong>Cancello:</strong><br>${event.summary}<br>${dateStr} - ${timeStr}`, 'warning');
+            speak(`Cancello: ${event.summary}`);
+            
+            deleteAppointment(event.id);
+        }
+
+        // List multiple appointments for deletion
+        function listAppointmentsForDeletion(events, targetDate) {
+            const dateStr = targetDate.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+            let message = `Hai ${events.length} appuntamenti per ${dateStr}. `;
+            
+            events.forEach((event, index) => {
+                const eventTime = new Date(event.start.dateTime || event.start.date);
+                const timeStr = eventTime.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                const title = event.summary || 'Senza titolo';
+                message += `${title} alle ${timeStr}. `;
+            });
+            
+            message += 'Specifica l\'ora per cancellarne uno.';
+            
+            showAlert(`📋 <strong>Multipli appuntamenti</strong><br>${message}`, 'warning');
+            speak(message);
+        }
+
+        // Delete appointment by ID
+        async function deleteAppointment(eventId) {
+            try {
+                await gapi.client.calendar.events.delete({
+                    'calendarId': 'primary',
+                    'eventId': eventId
+                });
+                
+                const msg = 'Appuntamento cancellato con successo';
+                showAlert('✅ ' + msg, 'success');
+                speak('Appuntamento cancellato');
+                
+                document.getElementById('transcript').textContent = 'Appuntamento cancellato! Premi il microfono per altri comandi.';
+                
+                loadEvents();
+            } catch (error) {
+                console.error('Errore cancellazione:', error);
+                const msg = 'Errore nella cancellazione. Riprova.';
+                showAlert('❌ ' + msg, 'danger');
+                speak(msg);
+            }
+        }
+
+        // Handle appointment query
+        function handleAppointmentQuery(command) {
+            if (!accessToken || appointments.length === 0) {
+                const msg = 'Prima connettiti e carica gli appuntamenti';
+                showAlert('🔐 ' + msg, 'warning');
+                speak(msg);
+                return;
+            }
+
+            const dateMatch = parseDateFromCommand(command);
+            const targetDate = dateMatch || new Date();
+            
+            // Filter appointments for the target date
+            const filteredAppts = appointments.filter(event => {
+                const eventDate = new Date(event.start.dateTime || event.start.date);
+                return eventDate.toDateString() === targetDate.toDateString();
+            });
+
+            if (filteredAppts.length === 0) {
+                const dateStr = targetDate.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+                const msg = `Non hai appuntamenti per ${dateStr}`;
+                showAlert(`📅 ${msg}`, 'success');
+                speak(msg);
+                return;
+            }
+
+            // Build response
+            const dateStr = targetDate.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+            let message = `Hai ${filteredAppts.length} appuntament${filteredAppts.length > 1 ? 'i' : 'o'} per ${dateStr}: `;
+            
+            filteredAppts.forEach((event, index) => {
+                const eventTime = new Date(event.start.dateTime || event.start.date);
+                const timeStr = eventTime.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                const title = event.summary || 'Senza titolo';
+                
+                if (index > 0) message += ', ';
+                message += `${title} alle ${timeStr}`;
+            });
+
+            showAlert(`📅 <strong>${message}</strong>`, 'success');
+            speak(message);
+        }
+
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            if (voices.length === 0) {
+                speechSynthesis.onvoiceschanged = () => {
+                    voices = speechSynthesis.getVoices();
+                };
+            }
+        }
+
+        function speak(text) {
+            speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'it-IT';
+            utterance.rate = 0.95;
+            utterance.volume = 0.9;
+
+            const italianVoice = voices.find(voice => voice.lang.startsWith('it'));
+            if (italianVoice) utterance.voice = italianVoice;
+
+            speechSynthesis.speak(utterance);
+        }
+
+        function showAlert(message, type = 'warning') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.innerHTML = message;
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        }
+
+        function updateConnectionStatus(connected) {
+            const indicator = document.getElementById('connectionStatus');
+            const text = document.getElementById('connectionText');
+            
+            if (connected) {
+                indicator.classList.add('connected');
+                text.textContent = 'Connesso';
+            } else {
+                indicator.classList.remove('connected');
+                text.textContent = 'Non connesso';
+            }
+        }
+
+        window.onload = () => {
+            initVisualFeedback();
+            initVoiceRecognition();
+        };
+    </script>
+</body>
+</html>
